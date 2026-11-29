@@ -1,0 +1,16 @@
+node_modules
+dist
+
+# ---- 얼굴이 가려지지 않은 사진·영상 (공개 저장소에 올리지 않음) ----
+# 카톡 원본 사진, 원본 영상 1~7, 안 쓰는 gallery 사진, X 배너 원본
+_originals/
+# 작업 전 백업들 (흐림·스티커 처리 전 사진 포함)
+_backup_*/
+# 사진 검토용 모아보기·임시 압축 파일
+_review_sheets/
+# Claude가 미리보기로 보낸 파일
+Claude outputs/
+
+# ---- 혹시 원본을 다시 public에 넣었을 때를 대비 ----
+public/images/KakaoTalk_*
+public/videos/[0-9].mp4
