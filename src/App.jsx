@@ -6,6 +6,9 @@ import NightSky from './NightSky.jsx'
 import Sand from './Sand.jsx'
 import { startPager } from './pager.js'
 
+// 배포 주소 기준 경로 (GitHub Pages에서는 /boardgame_night/)
+const BASE = import.meta.env.BASE_URL
+
 // 모임 사진: src/assets/moments 폴더에 사진을 넣으면 자동으로 흐르는 띠에 추가돼요
 const MOMENT_FILES = Object.entries(
   import.meta.glob('./assets/moments/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' })
@@ -280,7 +283,7 @@ export default function App() {
               <p className="body">보드게임을 좋아하고 즐기는 사람이라면 누구든 환영해요.</p>
             </div>
             <figure className="frame" data-sand data-sc-reveal="up" data-sc-reveal-at="0.05 0.45">
-              <Photo src="/images/hero.jpg" alt="boardgame._night 대표 사진" label="images/hero.jpg" className="photo--wide" />
+              <Photo src={`${BASE}images/hero.jpg`} alt="boardgame._night 대표 사진" label="images/hero.jpg" className="photo--wide" />
             </figure>
           </section>
 
@@ -293,7 +296,7 @@ export default function App() {
               <div><dt>장소</dt><dd>{PLACE}</dd></div>
             </dl>
             <figure className="frame banner" data-sand data-sc-reveal="up" data-sc-reveal-at="0.05 0.45">
-              <Photo src="/images/banner.jpg" alt="Board Game Night 배너" label="images/banner.jpg" className="photo--banner" />
+              <Photo src={`${BASE}images/banner.jpg`} alt="Board Game Night 배너" label="images/banner.jpg" className="photo--banner" />
             </figure>
           </section>
 
@@ -307,7 +310,7 @@ export default function App() {
                 return (
                   <li className="pcard" key={g.name} data-sand>
                     <div className="pcard__in" data-sc-tilt="5">
-                      <img className="pcard__bg" src={`/images/game-${i + 1}.jpg`} alt="" loading="lazy" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                      <img className="pcard__bg" src={`${BASE}images/game-${i + 1}.jpg`} alt="" loading="lazy" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                       <span className="pcard__ix" aria-hidden="true"><b>{rank}</b><i>♣</i></span>
                       <h3>{g.name}</h3>
                       <p>{g.desc}</p>
@@ -331,8 +334,8 @@ export default function App() {
             <Divider piece="♚" />
             <Head id="join" />
             <div className="invite" data-sand data-sc-reveal="up" data-sc-reveal-at="0.02 0.4">
-              <video className="invite__bg" src="/videos/invite.mp4" poster="/images/invite-poster.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
-              <img className="mascot mascot--cheer" src="/images/mascot-cheer.jpg" alt="boardgame._night 마스코트 용사" loading="lazy" />
+              <video className="invite__bg" src={`${BASE}videos/invite.mp4`} poster={`${BASE}images/invite-poster.jpg`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+              <img className="mascot mascot--cheer" src={`${BASE}images/mascot-cheer.jpg`} alt="boardgame._night 마스코트 용사" loading="lazy" />
               <p className="invite__line">자리는 비워뒀어요.<br />오늘 밤, 한 판 하러 오세요.</p>
               <p className="invite__sub">아래 버튼을 눌러 참가 신청을 해주세요.</p>
               <ExtLink href={APPLY_LINK} className="btn btn--blood">참가 신청하기</ExtLink>
@@ -343,7 +346,7 @@ export default function App() {
           <footer className="ch ch--end" data-slide data-chapter="contact" data-sc-act="flow" id="contact">
             <Divider piece="♟" />
             <Head id="contact" />
-            <img className="mascot mascot--hi" src="/images/mascot-hi.jpg" alt="손 흔드는 마스코트 용사" loading="lazy" data-sand />
+            <img className="mascot mascot--hi" src={`${BASE}images/mascot-hi.jpg`} alt="손 흔드는 마스코트 용사" loading="lazy" data-sand />
             <p className="contact" data-sand data-sc-in>
               궁금한 건 인스타그램 DM으로 물어보세요.
               <ExtLink href={INSTAGRAM_LINK} className="contact__link">@boardgame._night</ExtLink>
