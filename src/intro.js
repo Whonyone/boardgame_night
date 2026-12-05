@@ -171,6 +171,10 @@ export function runIntro(root, { card, onDone, onReveal = () => {} }) {
   // 숨겨진 금빛 실선: 표지를 몇 장의 카드로 나누는 테두리
   const NS = 'http://www.w3.org/2000/svg'
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  // 카드·캔버스와 같은 기준(왼쪽 위, 픽셀)으로 고정: 창 높이가 바뀌어도 선이 따로 밀리지 않게
+  svg.setAttribute('preserveAspectRatio', 'xMinYMin meet')
+  svg.style.width = W + 'px'; svg.style.height = H + 'px'
+  box.style.width = W + 'px'; box.style.height = H + 'px'
   svg.innerHTML = ''
   const rr = 14
   const outline = (x, y, w, h) => `M${x + w / 2},${y} H${x + w - rr} Q${x + w},${y} ${x + w},${y + rr} V${y + h - rr} Q${x + w},${y + h} ${x + w - rr},${y + h} H${x + rr} Q${x},${y + h} ${x},${y + h - rr} V${y + rr} Q${x},${y} ${x + rr},${y} Z`
