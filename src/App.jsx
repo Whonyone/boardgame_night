@@ -417,9 +417,9 @@ export default function App() {
             <div className="invite" data-sand data-sc-reveal="up" data-sc-reveal-at="0.02 0.4">
               <video className="invite__bg" src={`${BASE}videos/invite.mp4`} poster={`${BASE}images/invite-poster.jpg`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
               <img className="mascot mascot--cheer" src={`${BASE}images/mascot-cheer.jpg`} alt="boardgame._night 마스코트 용사" loading="lazy" />
-              <p className="invite__line">자리는 비워뒀어요.<br />오늘 밤, 한 판 하러 오세요.</p>
-              <p className="invite__sub">아래 버튼을 눌러 참가 신청을 해주세요.</p>
-              <ExtLink href={APPLY_LINK} className="btn btn--blood">참가 신청하기</ExtLink>
+              <p className="invite__line">친목은 선택, 게임은 진심.</p>
+              <p className="invite__sub">매번 나오지 않아도 괜찮아요.<br />게임하고 싶은 날 함께해요.</p>
+              <ExtLink href={APPLY_LINK} className="btn btn--blood">한 판 하러 가기</ExtLink>
             </div>
             <ScrollCue />
           </section>
