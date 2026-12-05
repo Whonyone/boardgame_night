@@ -69,7 +69,7 @@ export default function Sand() {
     }
 
     function step() {
-      const line = H * 0.13 // 이 선을 넘어가면 모래가 됨
+      const line = H * 0.07 // 이 선을 넘어가면 모래가 됨 (제목이 일찍 먹히지 않게 위쪽으로)
       const els = document.querySelectorAll('[data-sand]')
       for (const el of els) {
         const r = el.getBoundingClientRect()

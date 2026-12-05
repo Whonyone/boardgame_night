@@ -1,10 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import '@fontsource/pinyon-script/400.css'
-import '@fontsource/noto-serif-kr/300.css'
-import '@fontsource/noto-serif-kr/400.css'
-import '@fontsource/noto-serif-kr/600.css'
-import '@fontsource/noto-serif-kr/700.css'
+import '@fontsource/diphylleia/400.css'      // 산하엽: 제목·큰 문구
+import '@fontsource/gowun-batang/400.css'    // 고운바탕: 본문
+import '@fontsource/gowun-batang/700.css'
 import './scrollcraft.css'
 import './App.css'
 import App from './App.jsx'
