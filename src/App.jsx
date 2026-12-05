@@ -174,6 +174,82 @@ const CHAPTERS = {
 }
 const GAME_RANKS = ['J', 'Q', 'K', '10', '9', '8', '7']
 
+// 목차: 챕터마다 장식선에 놓인 체스 말로 바로 이동
+const TOC = [
+  { id: 'top', piece: '♘', title: '처음으로' },
+  { id: 'about', piece: '♞', title: CHAPTERS.about.title },
+  { id: 'when', piece: '♝', title: CHAPTERS.when.title },
+  { id: 'games', piece: '♜', title: CHAPTERS.games.title },
+  { id: 'photos', piece: '♛', title: CHAPTERS.photos.title },
+  { id: 'join', piece: '♚', title: CHAPTERS.join.title },
+  { id: 'contact', piece: '♟', title: CHAPTERS.contact.title },
+]
+function Rail() {
+  const [cur, setCur] = useState('top')
+  const [announce, setAnnounce] = useState(false)
+  const first = useRef(true)
+
+  // 지금 보고 있는 장
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      let id = 'top'
+      for (const t of TOC) {
+        const el = document.getElementById(t.id)
+        if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) id = t.id
+      }
+      setCur(id)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+  }, [])
+
+  // 장이 바뀌면 그 장 이름이 잠깐 옆에 떴다 사라짐
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    setAnnounce(true)
+    const t = setTimeout(() => setAnnounce(false), 1500)
+    return () => clearTimeout(t)
+  }, [cur])
+
+  return (
+    <nav className="rail" aria-label="페이지 바로 가기">
+      <ol>
+        {TOC.map((t) => {
+          const on = t.id === cur
+          return (
+            <li key={t.id}>
+              <button
+                type="button"
+                className={`rail__item${on && announce ? ' is-announce' : ''}`}
+                aria-current={on ? 'true' : undefined}
+                aria-label={t.title}
+                onClick={() => dispatchEvent(new CustomEvent('bgn-goto', { detail: t.id }))}
+              >
+                <span className="rail__piece" aria-hidden="true">{t.piece}</span>
+                <span className="rail__tip" aria-hidden="true">{t.title}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+// 각 장 아래: 다음 장으로 넘기라는 표시 (누르면 다음 장으로)
+function ScrollCue() {
+  return (
+    <button type="button" className="cue" aria-label="다음 장으로" onClick={() => dispatchEvent(new CustomEvent('bgn-next'))}>
+      <span className="cue__word" aria-hidden="true">scroll</span>
+      <span className="cue__line" aria-hidden="true"><i /></span>
+    </button>
+  )
+}
+
 // 이번 방문의 카드: 표지에서 뒤집힌 카드와 같은 숫자·문양이 본문 귀퉁이에 표시됨
 const SUIT_SET = ['♠', '♥', '♣', '♦']
 function drawCard(fresh) {
@@ -256,13 +332,13 @@ export default function App() {
       <NightSky />
       <Sand />
       {intro && <Intro card={card} onDone={introDone} onReveal={introReveal} />}
-      <CardCorners card={card} show={!intro || revealed} />
+      {!intro && <Rail />}
 
 
       <main className="page" inert={intro ? '' : undefined}>
         <div className="sheet">
           {/* 대표 화면 */}
-          <header className={`mast${intro && !revealed ? ' mast--hidden' : ''}`} data-slide data-chapter="mast" ref={mastRef}>
+          <header className={`mast${intro && !revealed ? ' mast--hidden' : ''}`} data-slide data-chapter="mast" id="top" ref={mastRef}>
             <div className="mast__emblem mast-in" data-sand><span className="plate"><img src={knightLogo} alt="" width="500" height="500" /></span></div>
             <h1 className="wordmark mast-in" data-sand aria-label="boardgame._night">
               <span aria-hidden="true">boardgame</span><span className="pip" aria-hidden="true" /><span aria-hidden="true">_night</span>
@@ -272,6 +348,7 @@ export default function App() {
             <div className="mast-in" data-sand>
               <ExtLink href={APPLY_LINK} className="btn btn--blood">참가 신청하기</ExtLink>
             </div>
+            <ScrollCue />
           </header>
 
           {/* A ♠ 모임 소개 */}
@@ -285,6 +362,7 @@ export default function App() {
             <figure className="frame" data-sand data-sc-reveal="up" data-sc-reveal-at="0.05 0.45">
               <Photo src={`${BASE}images/hero.jpg`} alt="boardgame._night 대표 사진" label="images/hero.jpg" className="photo--wide" />
             </figure>
+            <ScrollCue />
           </section>
 
           {/* 2 ♥ 일정과 장소 */}
@@ -298,6 +376,7 @@ export default function App() {
             <figure className="frame banner" data-sand data-sc-reveal="up" data-sc-reveal-at="0.05 0.45">
               <Photo src={`${BASE}images/banner.jpg`} alt="Board Game Night 배너" label="images/banner.jpg" className="photo--banner" />
             </figure>
+            <ScrollCue />
           </section>
 
           {/* 3 ♣ 주로 하는 게임 */}
@@ -320,6 +399,7 @@ export default function App() {
                 )
               })}
             </ul>
+            <ScrollCue />
           </section>
 
           {/* 4 ♦ 모임 사진 */}
@@ -327,6 +407,7 @@ export default function App() {
             <Divider piece="♛" />
             <Head id="photos" />
             <Moments />
+            <ScrollCue />
           </section>
 
           {/* 5 ♠ 함께 놀아요 */}
@@ -340,6 +421,7 @@ export default function App() {
               <p className="invite__sub">아래 버튼을 눌러 참가 신청을 해주세요.</p>
               <ExtLink href={APPLY_LINK} className="btn btn--blood">참가 신청하기</ExtLink>
             </div>
+            <ScrollCue />
           </section>
 
           {/* 6 ♥ 문의 + 끝 */}

@@ -123,6 +123,16 @@ export function startPager() {
     }, 150)
   }
 
+  // 목차에서 특정 장으로 바로 이동
+  function onGoto(e) {
+    const el = document.getElementById(e.detail)
+    if (el) scrollToY(e.detail === 'top' ? 0 : top(el))
+  }
+
+  function onNext() { if (!animating) go(1) }
+
+  addEventListener('bgn-goto', onGoto)
+  addEventListener('bgn-next', onNext)
   addEventListener('wheel', onWheel, { passive: false })
   addEventListener('touchstart', onTouchStart, { passive: true })
   addEventListener('touchmove', onTouchMove, { passive: false })
@@ -132,6 +142,8 @@ export function startPager() {
 
   return () => {
     cancelAnimationFrame(raf)
+    removeEventListener('bgn-goto', onGoto)
+    removeEventListener('bgn-next', onNext)
     removeEventListener('wheel', onWheel)
     removeEventListener('touchstart', onTouchStart)
     removeEventListener('touchmove', onTouchMove)

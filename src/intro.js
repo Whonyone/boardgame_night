@@ -1,5 +1,5 @@
 // ============================================================
-//  표지 인트로: 별자리 주사위 → 표지가 몇 장의 카드로 나뉨 → 한 장이 뒤집힘 → 모래로 흩어짐
+//  표지 인트로: 표지가 몇 장의 카드로 나뉨 → 한 장이 뒤집힘 → 모래로 흩어짐
 //  React 밖에서 돌아가는 순수 JS 연출. runIntro()가 정리 함수를 돌려줌.
 // ============================================================
 
@@ -106,7 +106,6 @@ export function runIntro(root, { card, onDone, onReveal = () => {} }) {
   const dieCanvas = root.querySelector('.cover-die')
   const logo = root.querySelector('.cover-logo')
   const pip = root.querySelector('.cover-logo .pip')
-  const rankEl = root.querySelector('.cover-rank')
   const caption = root.querySelector('.cover-caption')
   const svg = root.querySelector('.cover-lines')
   const box = root.querySelector('.cover-cards')
@@ -150,10 +149,6 @@ export function runIntro(root, { card, onDone, onReveal = () => {} }) {
   const dieX = W / 2
   const dieY = H / 2
   const top = pick.r === 0 // 뒤집힐 칸이 맨 윗줄이면 로고·문구가 잠시 비켜줌
-  rankEl.style.left = dieX + 'px'
-  rankEl.style.top = dieY + s * 1.9 + 'px'
-  rankEl.style.fontSize = Math.max(16, s * 0.75) + 'px'
-  rankEl.textContent = N
 
   // 칸 (앞면은 밤하늘 조각, 뒷면은 카드 앞면)
   box.innerHTML = ''
@@ -247,7 +242,6 @@ export function runIntro(root, { card, onDone, onReveal = () => {} }) {
       else { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill() }
     }
     dctx.clearRect(0, 0, W, H)
-    drawDie(dctx, state.die)
     for (let i = dust.length - 1; i >= 0; i--) {
       const p = dust[i]
       if (now < p.born) continue
@@ -308,61 +302,30 @@ export function runIntro(root, { card, onDone, onReveal = () => {} }) {
     A(caption, [{ opacity: 0, letterSpacing: '0.5em' }, { opacity: 1, letterSpacing: '0.3em' }], { duration: 1000, delay: 900, easing: 'cubic-bezier(.2,.8,.2,1)' })
     await sleep(500); ok()
 
-    // 2. 별자리 주사위가 그 칸에 나타나 한 번 통통 튀며 구른 뒤 멈춘다
-    const [trx, try_] = TARGET[N]
-    const d = state.die
-    d.x = dieX; d.y = dieY
-    const rx0 = trx - Math.PI * 2, ry0 = try_ - Math.PI * 2 // 한 바퀴씩 돌고 숫자 N이 정면으로
-    d.rx = rx0; d.ry = ry0; d.rz = 0
-    await tween(300, (p) => { d.a = p }, easeOut)
-    ok()
-    const spin = bezier(0.4, 0.1, 0.3, 1)
-    const up = bezier(0.2, 0.7, 0.4, 1), down = bezier(0.6, 0, 0.8, 0.4), land = bezier(0.3, 0.7, 0.5, 1), tip = bezier(0.5, 0, 0.8, 0.5)
-    const hopH = s * 1.7
-    const hops = [[0.1, 0.38, 0, 1, up], [0.38, 0.66, 1, 0, down], [0.66, 0.76, 0, 0.12, land], [0.76, 0.86, 0.12, 0, tip]]
-    const hopAt = (p) => {
-      for (const [a0, a1, v0, v1, f] of hops) if (p >= a0 && p <= a1) return v0 + (v1 - v0) * f((p - a0) / (a1 - a0))
-      return 0
-    }
-    await tween(1300, (p) => {
-      const e = p < 0.1 ? 0 : p > 0.7 ? 1 : spin((p - 0.1) / 0.6)
-      d.rx = rx0 + (trx - rx0) * e
-      d.ry = ry0 + (try_ - ry0) * e
-      const h = hopAt(p)
-      d.y = dieY - h * hopH
-      d.shadow = 1 - h * 0.4
-    })
-    d.rx = trx; d.ry = try_; d.y = dieY; d.shadow = 1
-    ok()
+    await sleep(500); ok()
 
-    // 3. 숫자가 나온다
-    tween(500, (p) => { d.bright = Math.sin(p * Math.PI) * 0.6 + p * 0.4 })
-    A(rankEl, [{ opacity: 0, transform: 'translate(-50%, 6px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' })
-    await sleep(450); ok()
-
-    // 4. 표지가 몇 장의 카드로 나뉘어 있었다: 주사위 쪽부터 금빛 테두리가 드러남
+    // 2. 표지가 몇 장의 카드로 나뉘어 있었다: 가운데부터 금빛 테두리가 드러남
     pip.classList.add('is-red')
     const maxL = Math.max(...lines.map((l) => l.dist)) || 1
     lines.forEach(({ p, dist }) => A(p, [{ strokeDashoffset: p.style.strokeDashoffset }, { strokeDashoffset: 0 }], { duration: 900, delay: (dist / maxL) * 300, easing: 'cubic-bezier(.5,0,.2,1)' }))
     await sleep(900); ok()
 
-    // 5. 주사위가 사라지고, 그 칸이 카드처럼 뒤집힘 (앞면은 그 자리의 밤하늘 조각)
+    // 3. 그 칸이 카드처럼 뒤집힘 (앞면은 그 자리의 밤하늘 조각)
     pickEl.querySelector('.csec-front').style.background =
       `url(${sky.toDataURL()}) ${-pick.x}px ${-pick.y}px / ${W}px ${H}px no-repeat, #000`
     pickEl.style.opacity = 1
-    tween(450, (p) => { d.a = 1 - p }, easeOut)
-    A(rankEl, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 })
     await sleep(200); ok()
     if (top) {
       A(logo, [{ opacity: 1 }, { opacity: 0.18 }], { duration: 500 })
       A(caption, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 })
     }
     const inner = pickEl.querySelector('.csec-in')
+    pickEl.classList.add('is-flipping')
     await A(inner, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], { duration: 750, easing: 'cubic-bezier(.6,0,.2,1)' }).finished
     ok()
     await sleep(450); ok()
 
-    // 6. 표지 전체가 모래가 되어 흩어진다 (뒤집힌 카드에서부터)
+    // 4. 표지 전체가 모래가 되어 흩어진다 (뒤집힌 카드에서부터)
     onReveal()
     const t0 = performance.now()
     const sandFrom = (rect, delay, n, col) => {

@@ -27,7 +27,6 @@ export default function Intro({ card, onDone, onReveal }) {
         <span aria-hidden="true">boardgame</span><span className="pip" aria-hidden="true" /><span aria-hidden="true">_night</span>
       </p>
       <p className="cover-caption" aria-hidden="true">오늘 밤, 테이블이 열립니다</p>
-      <span className="cover-rank" aria-hidden="true" />
       <button type="button" className="cover-skip">건너뛰기</button>
       </div>
     </div>
